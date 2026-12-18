@@ -20,15 +20,32 @@ export function AiCompanion({ context }: { context: Record<string, unknown> }) {
     setMessages((m) => [...m, { role: 'user', text }]);
     setLoading(true);
 
-    const res = await fetch('/api/assistant', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text, context }),
-    });
-    const data = await res.json();
-    setLoading(false);
+    try {
+      const res = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, context }),
+      });
 
-    setMessages((m) => [...m, { role: 'assistant', text: data.reply ?? 'Sorry, I could not answer right now.' }]);
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
+
+      const data = await res.json();
+      setMessages((m) => [
+        ...m,
+        { role: 'assistant', text: data.reply ?? 'Sorry, I could not answer right now.' },
+      ]);
+    } catch (err) {
+      console.error('Assistant fetch failed:', err);
+      setMessages((m) => [
+        ...m,
+        { role: 'assistant', text: 'Failed to reach the assistant. Check the console / API logs.' },
+      ]);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
