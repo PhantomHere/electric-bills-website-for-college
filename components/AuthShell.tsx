@@ -33,7 +33,7 @@ export function AuthShell({
           <p className="mt-1.5 text-sm text-[#666]">{subtitle}</p>
           <div className="mt-8">{children}</div>
         </div>
-        {panel && <aside>{panel}</aside>}
+        <aside className="h-fit rounded-3xl bg-white p-6 border border-[#e8e8e8]">{panel}</aside>
       </div>
     </div>
   );
