@@ -39,7 +39,7 @@ export default function HomePage() {
   const { data, bills } = useData();
   const [paying, setPaying] = useState<BillView | null>(null);
   const [receipt, setReceipt] = useState<Payment | null>(null);
-  if (!account) return null; // AppShell redirects before this would ever show
+  if (!account) return null; 
 
   const today = todayISO();
   const staff = isApprovedStaff(account);
@@ -293,18 +293,6 @@ export default function HomePage() {
 
       <PayModal bill={paying} onClose={() => setPaying(null)} />
       <ReceiptModal payment={receipt} onClose={() => setReceipt(null)} />
-      {/*<AiCompanion
-        context={{
-          firstName,
-          role: account.role,
-          balance,
-          unpaidCount: unpaid.length,
-          nextDueDate: nextDue?.dueDate,
-          lastReading: lastReading?.day,
-          lastBillAmount: lastBill?.amount,
-          ...(staff ? { overdueAll, pendingReadings, pendingRequests } : {}),
-        }}
-      />     */}
     </main>
   );
 }
