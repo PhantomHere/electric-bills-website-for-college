@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Script from 'next/script';
 import { Eye, EyeOff } from 'lucide-react';
 import { useSession } from '@/lib/session-provider';
 import { DEMO_PASSWORD, SEED_ACCOUNTS } from '@/lib/seed';
@@ -11,25 +10,6 @@ import { FormField } from '@/components/FormField';
 import { Button } from '@/components/Button';
 import { Badge } from '@/components/Badge';
 
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (
-        container: HTMLElement,
-        options: {
-          sitekey: string;
-          callback: (token: string) => void;
-          'expired-callback'?: () => void;
-          'error-callback'?: () => void;
-        }
-      ) => string;
-      reset: (widgetId?: string) => void;
-    };
-  }
-}
-
-const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '';
-
 export default function LoginPage() {
   const { login } = useSession();
   const [email, setEmail] = useState('');
@@ -37,37 +17,13 @@ export default function LoginPage() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const [widgetId, setWidgetId] = useState<string | null>(null);
 
-  function mountTurnstile(el: HTMLDivElement | null) {
-    if (!el || !window.turnstile || !TURNSTILE_SITE_KEY || widgetId) return;
-    const id = window.turnstile.render(el, {
-      sitekey: TURNSTILE_SITE_KEY,
-      callback: (token) => {
-        setCaptchaToken(token);
-        setError(null);
-      },
-      'expired-callback': () => setCaptchaToken(null),
-      'error-callback': () => {
-        setCaptchaToken(null);
-        setError('CAPTCHA failed to load. Please try again.');
-      },
-    });
-    setWidgetId(id);
-  }
-
-  async function attempt(e: string, p: string, token?: string | null) {
+  async function attempt(e: string, p: string) {
     setLoading(true);
     setError(null);
-    // Update your session provider's login signature to accept & verify `token` server-side.
-    const res = await login(e, p, token ?? undefined);
+    const res = await login(e, p);
     setLoading(false);
-    if (!res.ok) {
-      setError(res.error ?? 'Could not log in.');
-      setCaptchaToken(null);
-      if (window.turnstile && widgetId) window.turnstile.reset(widgetId);
-    }
+    if (!res.ok) setError(res.error ?? 'Could not log in.');
   }
 
   return (
@@ -98,23 +54,10 @@ export default function LoginPage() {
         </>
       }
     >
-      <Script
-        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-        strategy="afterInteractive"
-        onReady={() => {
-          const el = document.getElementById('turnstile-container') as HTMLDivElement | null;
-          mountTurnstile(el);
-        }}
-      />
-
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (!captchaToken) {
-            setError('Please complete the CAPTCHA check.');
-            return;
-          }
-          attempt(email, password, captchaToken);
+          attempt(email, password);
         }}
         className="space-y-4"
       >
@@ -144,15 +87,8 @@ export default function LoginPage() {
           }
           required
         />
-
-        <div id="turnstile-container" ref={mountTurnstile} className="min-h-[65px]" />
-
-        {error && (
-          <p role="alert" className="rounded-xl bg-[#fde8e8] px-4 py-3 text-sm text-[#a02828]">
-            {error}
-          </p>
-        )}
-        <Button type="submit" className="w-full" loading={loading} disabled={!captchaToken}>
+        {error && <p role="alert" className="rounded-xl bg-[#fde8e8] px-4 py-3 text-sm text-[#a02828]">{error}</p>}
+        <Button type="submit" className="w-full" loading={loading}>
           Log in
         </Button>
       </form>
