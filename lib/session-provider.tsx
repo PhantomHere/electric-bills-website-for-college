@@ -47,7 +47,7 @@ interface SessionContextValue {
   account: Account | null;
   hydrated: boolean;
   allAccounts: Account[]; // what the signed-in user is allowed to see (admins: everyone)
-  login: (email: string, password: string) => Promise<Result>;
+  login: (email: string, password: string, captchaToken?: string) => Promise<Result>;
   register: (fullName: string, email: string, password: string) => Promise<Result<{ needsConfirmation: boolean }>>;
   logout: () => void;
   requestWorkAccess: (role: StaffRole) => Promise<Result>;
@@ -130,8 +130,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     hydrated,
     allAccounts,
 
-    async login(email, password) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    async login(email, password, captchaToken) {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+        ...(captchaToken ? { options: { captchaToken } } : {}),
+      });
       if (error || !data.user) {
         if (error?.message.toLowerCase().includes('not confirmed')) {
           return fail('Confirm your email first — check your inbox for the link.');
