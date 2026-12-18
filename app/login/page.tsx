@@ -48,7 +48,6 @@ export default function LoginPage() {
       <AuthShell
         title="Log in"
         subtitle="Welcome back to your electricity account."
-        panel={null}
       >
         <form
           onSubmit={(e) => {
