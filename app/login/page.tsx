@@ -38,7 +38,7 @@ export default function LoginPage() {
   return (
     <div className="relative min-h-screen overflow-hidden">
       {/* Animated background */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#f7f8fa]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#93c5fd]">
         <div className="auth-grid absolute inset-0 opacity-40" />
         <div className="auth-orb auth-orb-1" />
         <div className="auth-orb auth-orb-2" />
