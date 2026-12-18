@@ -293,7 +293,7 @@ export default function HomePage() {
 
       <PayModal bill={paying} onClose={() => setPaying(null)} />
       <ReceiptModal payment={receipt} onClose={() => setReceipt(null)} />
-      {/<AiCompanion
+      {/*<AiCompanion
         context={{
           firstName,
           role: account.role,
@@ -304,7 +304,7 @@ export default function HomePage() {
           lastBillAmount: lastBill?.amount,
           ...(staff ? { overdueAll, pendingReadings, pendingRequests } : {}),
         }}
-      />/}
+      />     */}
     </main>
   );
 }
