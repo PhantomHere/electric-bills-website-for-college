@@ -30,6 +30,7 @@ import { ReceiptModal } from '@/components/ReceiptModal';
 import { ServiceCard, ServiceCarousel } from '@/components/ServiceCarousel';
 import { SiteSearch } from '@/components/SiteSearch';
 import { StatCard } from '@/components/StatCard';
+import { AiCompanion } from "@/components/AiCompanion";
 
 const PAYMENT_TONE = { success: 'green', pending: 'amber', failed: 'red' } as const;
 
@@ -292,6 +293,18 @@ export default function HomePage() {
 
       <PayModal bill={paying} onClose={() => setPaying(null)} />
       <ReceiptModal payment={receipt} onClose={() => setReceipt(null)} />
+      <AiCompanion
+        context={{
+          firstName,
+          role: account.role,
+          balance,
+          unpaidCount: unpaid.length,
+          nextDueDate: nextDue?.dueDate,
+          lastReading: lastReading?.day,
+          lastBillAmount: lastBill?.amount,
+          ...(staff ? { overdueAll, pendingReadings, pendingRequests } : {}),
+        }}
+      />
     </main>
   );
 }
