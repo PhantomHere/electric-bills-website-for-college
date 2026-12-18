@@ -1,12 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
+import HCaptcha from '@hcaptcha/react-hcaptcha';
 import { useSession } from '@/lib/session-provider';
 import { AuthShell } from '@/components/AuthShell';
 import { FormField } from '@/components/FormField';
 import { Button } from '@/components/Button';
+
+const HCAPTCHA_SITE_KEY =
+  process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY ?? '63bc31c6-528e-4cae-acde-fa902112dd58';
 
 export default function RegisterPage() {
   const { register } = useSession();
@@ -14,6 +18,8 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<HCaptcha | null>(null);
   const [show, setShow] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -25,11 +31,26 @@ export default function RegisterPage() {
       setError('Passwords don\u2019t match.');
       return;
     }
+    if (!captchaToken) {
+      setError('Please complete the CAPTCHA check.');
+      return;
+    }
+
     setLoading(true);
     setError(null);
-    const res = await register(fullName, email, password);
+    setInfo(null);
+    const res = await register(fullName, email, password, captchaToken);
     setLoading(false);
-    if (!res.ok) return setError(res.error ?? 'Could not create the account.');
+
+    if (!res.ok) {
+      setCaptchaToken(null);
+      captchaRef.current?.resetCaptcha();
+      setError(res.error ?? 'Could not create the account.');
+      return;
+    }
+
+    setCaptchaToken(null);
+    captchaRef.current?.resetCaptcha();
     if (res.value?.needsConfirmation) {
       setInfo('Account created. Check your inbox and confirm your email, then log in.');
     }
@@ -81,6 +102,19 @@ export default function RegisterPage() {
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           required
+        />
+        <HCaptcha
+          ref={captchaRef}
+          sitekey={HCAPTCHA_SITE_KEY}
+          onVerify={(token) => {
+            setCaptchaToken(token);
+            setError(null);
+          }}
+          onExpire={() => setCaptchaToken(null)}
+          onError={() => {
+            setCaptchaToken(null);
+            setError('CAPTCHA failed to load. Please try again.');
+          }}
         />
         {error && <p role="alert" className="rounded-xl bg-[#fde8e8] px-4 py-3 text-sm text-[#a02828]">{error}</p>}
         {info && <p role="status" className="rounded-xl bg-[#e6f9ef] px-4 py-3 text-sm text-[#0b7a3b]">{info}</p>}

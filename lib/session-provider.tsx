@@ -48,7 +48,12 @@ interface SessionContextValue {
   hydrated: boolean;
   allAccounts: Account[]; // what the signed-in user is allowed to see (admins: everyone)
   login: (email: string, password: string, captchaToken?: string) => Promise<Result>;
-  register: (fullName: string, email: string, password: string) => Promise<Result<{ needsConfirmation: boolean }>>;
+  register: (
+    fullName: string,
+    email: string,
+    password: string,
+    captchaToken?: string
+  ) => Promise<Result<{ needsConfirmation: boolean }>>;
   logout: () => void;
   requestWorkAccess: (role: StaffRole) => Promise<Result>;
   resolveWorkAccess: (accountId: string, decision: 'approved' | 'rejected') => Promise<Result>;
@@ -146,19 +151,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       return ok();
     },
 
-    async register(fullName, email, password) {
+    async register(fullName, email, password, captchaToken) {
       const cleanEmail = email.trim().toLowerCase();
       if (!fullName.trim()) return fail('Enter your full name.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return fail('Enter a valid email address.');
       if (password.length < 6) return fail('Password must be at least 6 characters.');
+        
       const { data, error } = await supabase.auth.signUp({
         email: cleanEmail,
         password,
-        options: { data: { full_name: fullName.trim().replace(/\s+/g, ' ') } },
+        options: {
+          data: { full_name: fullName.trim().replace(/\s+/g, ' ') },
+          ...(captchaToken ? { captchaToken } : {}),
+        },
       });
+    
       if (error) return fail(error.message);
-      // Supabase answers "success" for an already-registered email but returns
-      // a user with no identities — that's how to tell.
       if (data.user && data.user.identities?.length === 0) {
         return fail('An account with that email already exists.');
       }
