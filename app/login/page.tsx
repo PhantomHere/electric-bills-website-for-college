@@ -37,12 +37,12 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-      {/* Animated background */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#f7f8fa]">
-        <div className="auth-grid absolute inset-0 opacity-40" />
-        <div className="auth-orb auth-orb-1" />
-        <div className="auth-orb auth-orb-2" />
-        <div className="auth-orb auth-orb-3" />
+      <div aria-hidden="true" className="diia-bg pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="diia-blob diia-blob-1" />
+        <div className="diia-blob diia-blob-2" />
+        <div className="diia-blob diia-blob-3" />
+        <div className="diia-blob diia-blob-4" />
+        <div className="diia-sheen absolute inset-0" />
       </div>
 
       <AuthShell
@@ -119,71 +119,95 @@ export default function LoginPage() {
       </AuthShell>
 
       <style jsx>{`
-        .auth-grid {
-          background-image:
-            linear-gradient(to right, rgba(26, 26, 26, 0.06) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(26, 26, 26, 0.06) 1px, transparent 1px);
-          background-size: 48px 48px;
-          mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
-          animation: gridDrift 20s linear infinite;
+        .diia-bg {
+          background: #eef4f8;
         }
 
-        .auth-orb {
+        .diia-blob {
           position: absolute;
-          border-radius: 9999px;
-          filter: blur(80px);
-          opacity: 0.55;
+          border-radius: 50%;
+          filter: blur(95px);
+          opacity: 0.75;
+          will-change: transform;
         }
 
-        .auth-orb-1 {
-          width: 420px;
-          height: 420px;
-          top: -120px;
-          left: -100px;
-          background: #dbeafe;
-          animation: float1 16s ease-in-out infinite;
+        /* Soft mint-teal (top-left) */
+        .diia-blob-1 {
+          width: 60vw;
+          height: 60vw;
+          max-width: 780px;
+          max-height: 780px;
+          top: -18%;
+          left: -12%;
+          background: radial-gradient(circle, #b9f3e4 0%, rgba(185, 243, 228, 0) 70%);
+          animation: diiaFloat1 18s ease-in-out infinite;
         }
 
-        .auth-orb-2 {
-          width: 380px;
-          height: 380px;
-          bottom: -100px;
-          right: -80px;
-          background: #fef3c7;
-          animation: float2 18s ease-in-out infinite;
+        /* Clear sky blue (top-right / center) */
+        .diia-blob-2 {
+          width: 55vw;
+          height: 55vw;
+          max-width: 720px;
+          max-height: 720px;
+          top: -10%;
+          right: -15%;
+          background: radial-gradient(circle, #b8dcff 0%, rgba(184, 220, 255, 0) 70%);
+          animation: diiaFloat2 22s ease-in-out infinite;
         }
 
-        .auth-orb-3 {
-          width: 300px;
-          height: 300px;
-          top: 40%;
-          left: 55%;
-          background: #e0e7ff;
-          animation: float3 14s ease-in-out infinite;
+        /* Soft lavender / lilac (bottom-left) */
+        .diia-blob-3 {
+          width: 58vw;
+          height: 58vw;
+          max-width: 760px;
+          max-height: 760px;
+          bottom: -22%;
+          left: 10%;
+          background: radial-gradient(circle, #e2d4ff 0%, rgba(226, 212, 255, 0) 70%);
+          animation: diiaFloat3 20s ease-in-out infinite;
         }
 
-        @keyframes gridDrift {
-          0% {
-            background-position: 0 0;
-          }
-          100% {
-            background-position: 48px 48px;
-          }
+        /* Subtle warm peach-yellow accent (bottom-right) */
+        .diia-blob-4 {
+          width: 48vw;
+          height: 48vw;
+          max-width: 620px;
+          max-height: 620px;
+          bottom: -15%;
+          right: -8%;
+          background: radial-gradient(circle, #fff0c2 0%, rgba(255, 240, 194, 0) 70%);
+          animation: diiaFloat4 24s ease-in-out infinite;
         }
 
-        @keyframes float1 {
+        /* Very light diagonal holographic sheen */
+        .diia-sheen {
+          background: linear-gradient(
+            125deg,
+            rgba(255, 255, 255, 0.35) 0%,
+            rgba(255, 255, 255, 0.05) 45%,
+            rgba(255, 255, 255, 0.3) 100%
+          );
+          backdrop-filter: blur(20px);
+        }
+
+        @keyframes diiaFloat1 {
           0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(80px, 60px) scale(1.1); }
+          50% { transform: translate(10%, 12%) scale(1.12); }
         }
 
-        @keyframes float2 {
+        @keyframes diiaFloat2 {
           0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(-70px, -50px) scale(1.08); }
+          50% { transform: translate(-12%, 14%) scale(1.08); }
         }
 
-        @keyframes float3 {
+        @keyframes diiaFloat3 {
           0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(-50px, 40px) scale(0.95); }
+          50% { transform: translate(12%, -10%) scale(1.1); }
+        }
+
+        @keyframes diiaFloat4 {
+          0%, 100% { transform: translate(0, 0) scale(1); }
+          50% { transform: translate(-10%, -12%) scale(1.06); }
         }
       `}</style>
     </div>
