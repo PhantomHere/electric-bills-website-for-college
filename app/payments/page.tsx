@@ -1,18 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { Receipt as ReceiptIcon } from 'lucide-react';
+import { FileText, Receipt as ReceiptIcon } from 'lucide-react';
 import { useSession } from '@/lib/session-provider';
 import { useData } from '@/lib/data-provider';
 import { Payment, PaymentStatus } from '@/lib/types';
 import { contractsOf } from '@/lib/selectors';
 import { formatDateTime, formatMoney, periodLabel } from '@/lib/format';
 import { Badge } from '@/components/Badge';
+import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { LinkContractCard } from '@/components/LinkContractCard';
 import { PageHeader } from '@/components/PageHeader';
 import { ReceiptModal } from '@/components/ReceiptModal';
 import { StatCard } from '@/components/StatCard';
+import { StatementModal } from '@/components/StatementModal';
 import { Tabs } from '@/components/Tabs';
 
 type Filter = 'all' | PaymentStatus;
@@ -24,6 +26,7 @@ export default function PaymentsPage() {
   const { data } = useData();
   const [filter, setFilter] = useState<Filter>('all');
   const [receipt, setReceipt] = useState<Payment | null>(null);
+  const [statementOpen, setStatementOpen] = useState(false);
   if (!account) return null;
 
   if (!account.abonentId) {
@@ -45,7 +48,15 @@ export default function PaymentsPage() {
 
   return (
     <main>
-      <PageHeader title="Payments" subtitle="History and receipts" />
+      <PageHeader
+        title="Payments"
+        subtitle="History and receipts"
+        actions={
+          <Button variant="outline" size="sm" onClick={() => setStatementOpen(true)}>
+            <FileText className="h-4 w-4" /> Statement of account
+          </Button>
+        }
+      />
       <div className="mx-auto max-w-6xl px-6 py-12 sm:px-8">
         <div className="grid gap-4 sm:grid-cols-3">
           <StatCard label="Total paid" value={formatMoney(totalPaid)} sub={`${count('success')} successful payments`} />
@@ -113,6 +124,7 @@ export default function PaymentsPage() {
         </div>
       </div>
       <ReceiptModal payment={receipt} onClose={() => setReceipt(null)} />
+      <StatementModal contractIds={statementOpen ? ids : null} onClose={() => setStatementOpen(false)} />
     </main>
   );
 }
