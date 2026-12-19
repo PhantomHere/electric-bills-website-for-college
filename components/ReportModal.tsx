@@ -45,7 +45,7 @@ export function ReportModal({
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={title} size="xl">
+    <Modal open={open} onClose={onClose} title={title} size="lg">
       {controls && <div className="mb-4 grid gap-3 sm:grid-cols-2">{controls}</div>}
 
       <div className="max-h-[50vh] overflow-auto rounded-xl border border-[#e8e8e8] bg-white p-5 sm:p-6">
